@@ -3,7 +3,7 @@
   "name": "Sentinel Risk Scanner",
   "version": "1.2.0",
   "executa_type": "tool",
-  "description": "Real-time pre-execution calldata decoding, honeypot detection, and revert diagnostics for EVM transactions.",
+  "description": "Offline pre-signing checks for EVM transactions: calldata decoding, unlimited approval detection, intent matching, token contract permission checks and revert decoding.",
   "tool_id": "tool-ishantpanchal-sentinel-risk-scanner-g8bx8t94",
   "type": "python",
   "enabled": true,

@@ -57,6 +57,7 @@ Functions stay at 60 lines or fewer with at least two assertions each, and the h
 ```bash
 # Run the tests (no network needed)
 python3 -m pytest tests/ -v
+node tests/check_bundle.cjs
 
 # Validate Anna App schema
 anna-app validate

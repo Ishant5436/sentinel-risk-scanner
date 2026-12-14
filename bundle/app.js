@@ -68,6 +68,7 @@ const EXAMPLES = {
 
 let anna = null;
 let lastScan = null;
+const hostCaps = { llm: false, chat: false };
 
 // --------------------------------------------------------------------------
 // Runtime connection
@@ -80,17 +81,32 @@ function setHostLabel(text, ok) {
   if (pill) pill.classList.toggle("offline", !ok);
 }
 
+// Buttons that need a host feature are hidden when it is missing, so no button
+// claims to do something it cannot do here.
+function applyHostCapabilities() {
+  console.assert(typeof hostCaps.llm === "boolean", "hostCaps.llm must be boolean");
+  console.assert(typeof hostCaps.chat === "boolean", "hostCaps.chat must be boolean");
+  const aiSection = document.getElementById("ai-assistant-section");
+  const chatBtn = document.getElementById("btn-post-anna-chat");
+  if (aiSection) aiSection.style.display = hostCaps.llm ? "" : "none";
+  if (chatBtn) chatBtn.style.display = hostCaps.chat ? "" : "none";
+}
+
 const runtimeReady = (async function initRuntime() {
   try {
     const sdkModule = await import("/static/anna-apps/_sdk/latest/index.js");
     if (sdkModule && sdkModule.AnnaAppRuntime) {
       anna = await sdkModule.AnnaAppRuntime.connect({ appId: "sentinel-risk-scanner" });
+      hostCaps.llm = !!(anna && anna.llm && typeof anna.llm.complete === "function");
+      hostCaps.chat = !!(anna && anna.chat && typeof anna.chat.write_message === "function");
+      applyHostCapabilities();
       setHostLabel("Engine connected", true);
       return true;
     }
   } catch (err) {
     console.warn("Anna App Runtime not available:", err);
   }
+  applyHostCapabilities();
   setHostLabel("Engine not connected", false);
   return false;
 })();
@@ -402,9 +418,9 @@ function renderCalldataResult(res, to) {
       <div class="ai-reasoning-container">
         <div class="ai-section-heading-row">
           <div class="ai-section-heading"><span>Rule-based findings</span></div>
-          <button type="button" class="btn-ai-neuro-reason" id="btn-explain-with-ai" title="Optional: sends this finished result to Anna's model for a plain-language explanation">
+          ${hostCaps.llm ? `<button type="button" class="btn-ai-neuro-reason" id="btn-explain-with-ai" title="Optional: sends this finished result to Anna's model for a plain-language explanation">
             <span>Explain with AI (optional)</span>
-          </button>
+          </button>` : ""}
         </div>
         <div class="ai-reasoning-grid">
           ${findings.intent_divergence ? renderIntentCard(findings.intent_divergence) : ""}
@@ -632,7 +648,13 @@ async function askAssistant() {
   const output = document.getElementById("ai-copilot-output");
   const spinner = document.getElementById("ask-ai-spinner");
   const query = input?.value?.trim();
-  if (!query || !output) return;
+  if (!output) return;
+  if (!query) {
+    output.style.display = "block";
+    output.textContent = "Type a question first, or tap one of the suggestions.";
+    input?.focus();
+    return;
+  }
 
   if (spinner) spinner.style.display = "inline-block";
   output.style.display = "block";
@@ -680,12 +702,12 @@ async function postToAnnaChat() {
   if (connected && anna && anna.chat && typeof anna.chat.write_message === "function") {
     try {
       await anna.chat.write_message(report);
-      showSentinelToast("Posted the last scan to Anna Chat.", "success");
+      showSentinelToast("Posted to Anna Chat. Ask Anna a follow-up there.", "success");
       return;
     } catch (err) {
       try {
         await anna.chat.write_message({ message: report });
-        showSentinelToast("Posted the last scan to Anna Chat.", "success");
+        showSentinelToast("Posted to Anna Chat. Ask Anna a follow-up there.", "success");
         return;
       } catch (err2) {
         console.warn("Anna chat write_message failed:", err, err2);

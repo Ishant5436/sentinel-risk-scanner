@@ -277,3 +277,30 @@ def test_protocol_dispatcher_methods():
     inv = handle_rpc_request({"jsonrpc": "2.0", "id": 3, "method": "invoke",
                               "params": {"tool": "explain_revert", "arguments": {"error_data": "0x13be252b"}}})
     assert inv["result"]["success"] is True
+
+
+def _run_plugin_stdio(lines):
+    """Runs the plugin as Anna does: JSON-RPC lines on stdin, one reply per line."""
+    import json
+    import subprocess
+    plugin = os.path.join(plugin_dir, "sentinel_risk_scanner_plugin.py")
+    assert os.path.exists(plugin), "plugin file must exist"
+    proc = subprocess.run([sys.executable, "-I", str(plugin)], input="\n".join(json.dumps(x) for x in lines) + "\n",
+                          capture_output=True, text=True, timeout=20)
+    replies = [json.loads(l) for l in proc.stdout.splitlines() if l.strip()]
+    assert len(replies) == len(lines), proc.stderr
+    return replies
+
+
+def test_stdio_describe_handshake():
+    replies = _run_plugin_stdio([
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "id": 2, "method": "describe"},
+        {"jsonrpc": "2.0", "id": 3, "method": "health"},
+        {"jsonrpc": "2.0", "id": 4, "method": "invoke", "params": {"tool": "ping", "arguments": {}}},
+    ])
+    describe = replies[1]["result"]
+    assert describe["version"] == "1.2.0"
+    assert {t["name"] for t in describe["tools"]} >= {"scan_calldata", "audit_token_safety", "explain_revert"}
+    assert replies[2]["result"]["status"] == "healthy"
+    assert replies[3]["result"] == {"success": True, "data": {"pong": True}}
