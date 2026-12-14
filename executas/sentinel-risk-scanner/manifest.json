@@ -1,12 +1,19 @@
 {
   "name": "sentinel-risk-scanner",
   "display_name": "Sentinel Risk Scanner",
-  "version": "1.1.0",
-  "description": "Real-time pre-execution calldata decoding, honeypot detection, and revert diagnostics for EVM transactions.",
+  "version": "1.2.0",
+  "description": "Offline pre-signing checks for EVM transactions: calldata decoding, unlimited approval detection, intent matching, token contract permission checks and revert decoding.",
   "author": "Ishant Panchal",
   "homepage": "https://github.com/Ishant5436/sentinel-risk-scanner",
   "license": "MIT",
-  "tags": ["security", "web3", "evm", "scanner", "audit", "ai-reasoning"],
+  "tags": [
+    "security",
+    "web3",
+    "evm",
+    "scanner",
+    "audit",
+    "offline"
+  ],
   "tools": [
     {
       "name": "ping",
@@ -15,7 +22,7 @@
     },
     {
       "name": "scan_calldata",
-      "description": "Pre-execution calldata inspection and threat detection for EVM transactions.",
+      "description": "Rule-based pre-signing check of raw EVM calldata. Flags unlimited approvals, operator approvals and unknown functions, and compares the call with the user's stated intent.",
       "parameters": [
         {
           "name": "calldata",
@@ -26,59 +33,80 @@
         {
           "name": "to_address",
           "type": "string",
-          "description": "Destination smart contract address",
+          "description": "Destination contract address",
           "required": true
         },
         {
           "name": "value",
           "type": "string",
-          "description": "ETH/native value in wei (default: 0)",
+          "description": "Native value in wei (default: 0)",
           "required": false,
           "default": "0"
         },
         {
           "name": "user_intent",
           "type": "string",
-          "description": "User intended action for AI intent divergence analysis",
+          "description": "What the user says they are trying to do, in plain words",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "approval_amount",
+          "type": "string",
+          "description": "Exact token amount the user plans to spend, in whole tokens (e.g. 500), used to build a capped approval",
+          "required": false,
+          "default": ""
+        },
+        {
+          "name": "token_decimals",
+          "type": "integer",
+          "description": "Decimals of the approved token (e.g. 6 for USDC, 18 for most tokens)",
+          "required": false,
+          "default": 18
+        }
+      ]
+    },
+    {
+      "name": "audit_token_safety",
+      "description": "Check a token contract's code for owner powers such as minting, blacklists, pausing, fee setters, upgradeability and self-destruct. Reads public chain data, or works offline from supplied bytecode.",
+      "parameters": [
+        {
+          "name": "token_address",
+          "type": "string",
+          "description": "Token contract address",
+          "required": true
+        },
+        {
+          "name": "chain",
+          "type": "string",
+          "description": "base, ethereum, optimism or arbitrum",
+          "required": false,
+          "default": "base"
+        },
+        {
+          "name": "bytecode",
+          "type": "string",
+          "description": "Optional runtime bytecode (hex) to check offline instead of reading the chain",
           "required": false,
           "default": ""
         }
       ]
     },
     {
-      "name": "audit_token_safety",
-      "description": "Audit token contract for honeypot, blacklist, transfer tax, and owner privilege risks.",
-      "parameters": [
-        {
-          "name": "token_address",
-          "type": "string",
-          "description": "Token ERC-20 contract address",
-          "required": true
-        },
-        {
-          "name": "chain",
-          "type": "string",
-          "description": "Chain identifier (e.g. base, ethereum, arbitrum)",
-          "required": false,
-          "default": "base"
-        }
-      ]
-    },
-    {
       "name": "explain_revert",
-      "description": "Translate raw EVM revert hex data into human-readable diagnostics and remedies.",
+      "description": "Decode raw EVM revert data (Error(string), Panic codes, common custom errors) into a plain explanation.",
       "parameters": [
         {
           "name": "error_data",
           "type": "string",
-          "description": "Raw hex return data from reverted call",
+          "description": "Raw hex return data from the reverted call",
           "required": true
         }
       ]
     },
     {
       "name": "get_security_telemetry",
-      "description": "Retrieve active security telemetry, gas protected, and threat counters.",
+      "description": "Engine status: rule coverage and the number of checks run in this session.",
       "parameters": []
     }
   ],

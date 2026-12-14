@@ -195,6 +195,10 @@ html, body {
   background: var(--status-safe);
 }
 
+.status-indicator-pill.offline .status-beacon {
+  background: var(--text-muted);
+}
+
 /* ==========================================================================
    Micro-Status Ribbon (Compact 24px)
    ========================================================================== */

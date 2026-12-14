@@ -6,16 +6,26 @@
 
 ![Sentinel Risk Scanner](assets/cover.png)
 
-AI-Native Web3 Security Intelligence, Transaction Intent Reasoning, and Pre-Execution Threat Diagnostic Engine for the Anna AI OS desktop and chat agent.
+Check EVM transactions before you sign them. Sentinel runs inside Anna OS and works on fixed, rule-based checks. No AI model is needed for any of its results; Anna's model is used only when you press **Explain with AI** or ask the optional assistant.
 
-## Core Capabilities
-- **AI Intent Divergence Engine:** Cross-references declared natural language user intent (e.g. claiming airdrops, swapping tokens, minting NFTs) against low-level EVM bytecode execution to identify covert phishing drainers and malicious approvals.
-- **Multi-Signal Causal Exploit Correlation:** Unifies EVM control flow, ERC-20 state differentials, and ABI verification into an actionable causal attack graph with blast radius quantification.
-- **Context-Aware Remediation & Safe Calldata Synthesis:** Automatically synthesizes exact bounded calldata replacements (e.g. capping unlimited approvals to exact trade notionals) with one-click copying and step-by-step mitigation protocols.
-- **Pre-Execution Calldata Threat Analysis:** Intercepts and parses raw EVM calldata to flag dangerous unlimited token approvals (`type(uint256).max`), unverified function selectors, and suspicious routing.
-- **Token Safety & Honeypot Audit:** Analyzes ERC-20 smart contracts for honeypot transfer restrictions, excessive buy/sell taxes, mint privileges, and proxy vulnerabilities on Base, Ethereum, Optimism, and Arbitrum.
-- **EVM Revert & Panic Diagnostics:** Decodes raw return bytes and Solidity panic codes (`Panic(0x11)` arithmetic overflow, `Panic(0x32)` out-of-bounds, custom DEX slippage errors) into root causes and actionable remedies.
-- **Deterministic Safety Standards:** Built with strict bounded execution, function length $\le 60$ lines, assertion density $\ge 2$, and zero external unauthenticated network dependencies.
+## What works with no AI
+- **Calldata check:** decodes approvals, EIP-2612 permits, Permit2 approvals and transfers, `setApprovalForAll`, swaps and batch calls. Flags unlimited approvals, operator approvals and unknown functions.
+- **Intent check:** compare what you say you're doing (for example "claim an airdrop") with what the call actually does, and flag a mismatch such as an approval hidden behind a claim.
+- **Capped approval:** enter the amount you want to approve and the token's decimals, and Sentinel builds `approve(spender, amount)` calldata to use instead of an unlimited one.
+- **Token contract check:** reads a token's code from a public RPC (Base, Optimism, Arbitrum, Ethereum), or from bytecode you paste, and lists owner powers such as mint, blacklist, pause, fee and trading switches, plus EIP-1967 proxy upgrades and the current owner.
+- **Revert decoder:** turns revert bytes into a plain reason: `Error(string)` messages, Solidity panic codes and common custom errors (OpenZeppelin, Uniswap, Permit2).
+
+## Limits
+- The token check is static. It does not simulate trades, so it cannot detect sell taxes or honeypots, and it never calls a token safe. Each result lists what was not checked.
+- Rule matches are not a guarantee. "No known risk" means no rule matched, not that the contract is safe.
+- Live token checks need network access to the public RPC for that chain.
+
+## Optional AI
+- **Explain with AI** sends the finished rule-based result to Anna's model for a plain-language summary. It cannot change the verdict.
+- The assistant box answers wallet-safety questions with Anna's model. If no model is available, Sentinel says so and every check still works.
+
+## Code standards
+Functions stay at 60 lines or fewer with at least two assertions each, and the hot path makes no network calls except the token check's RPC reads.
 
 ## Architecture
 
@@ -30,7 +40,7 @@ AI-Native Web3 Security Intelligence, Transaction Intent Reasoning, and Pre-Exec
                                      v
                       +-----------------------------+
                       |  Static Web Bundle (SPA)    |
-                      |    (HTML5 / Glassmorphic)   |
+                      |   (HTML, no AI required)    |
                       +--------------+--------------+
                                      |
                            Host Dispatcher JSON-RPC
@@ -38,15 +48,15 @@ AI-Native Web3 Security Intelligence, Transaction Intent Reasoning, and Pre-Exec
                                      v
                       +-----------------------------+
                       |       Executa Plugin        |
-                      | (sentinel_risk_scanner.py)  |
+                      |  rule engine, offline core  |
                       +-----------------------------+
 ```
 
 ## Verification
 
 ```bash
-# Run automated pytest suite
-pytest tests/ -v
+# Run the tests (no network needed)
+python3 -m pytest tests/ -v
 
 # Validate Anna App schema
 anna-app validate

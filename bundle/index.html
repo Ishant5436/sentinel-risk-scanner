@@ -17,7 +17,7 @@
         </div>
         <div class="brand-title-row">
           <span class="brand-title">Sentinel</span>
-          <span class="hud-badge">v1.1.0</span>
+          <span class="hud-badge">v1.2.0</span>
         </div>
       </div>
 
@@ -25,11 +25,11 @@
       <nav class="nav-segment-bar">
         <button class="nav-tab active" data-tab="tab-calldata">
           <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Calldata & AI</span>
+          <span>Calldata</span>
         </button>
         <button class="nav-tab" data-tab="tab-token">
           <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Token Safety</span>
+          <span>Token Check</span>
         </button>
         <button class="nav-tab" data-tab="tab-revert">
           <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
@@ -37,7 +37,7 @@
         </button>
         <button class="nav-tab" data-tab="tab-telemetry">
           <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          <span>Telemetry</span>
+          <span>Engine</span>
         </button>
       </nav>
 
@@ -53,54 +53,54 @@
       </div>
     </header>
 
-    <!-- Compact Micro-Status Bar (Replaces bulky 4-card ribbon) -->
+    <!-- Counts of checks run on this device -->
     <section class="telemetry-ribbon">
       <div class="ribbon-stat-item">
         <span class="ribbon-stat-label">Scanned:</span>
-        <span class="ribbon-stat-val font-mono" id="ribbon-txs">41,829</span>
+        <span class="ribbon-stat-val font-mono" id="ribbon-txs">0</span>
       </div>
       <span class="ribbon-sep">&middot;</span>
       <div class="ribbon-stat-item">
-        <span class="ribbon-stat-label">Blocked:</span>
-        <span class="ribbon-stat-val font-mono highlight" id="ribbon-threats">142</span>
+        <span class="ribbon-stat-label">Flagged:</span>
+        <span class="ribbon-stat-val font-mono highlight" id="ribbon-threats">0</span>
       </div>
       <span class="ribbon-sep">&middot;</span>
       <div class="ribbon-stat-item">
-        <span class="ribbon-stat-label">Protected:</span>
-        <span class="ribbon-stat-val font-mono" id="ribbon-gas">$12,480.50</span>
+        <span class="ribbon-stat-label">Tokens checked:</span>
+        <span class="ribbon-stat-val font-mono" id="ribbon-gas">0</span>
       </div>
       <span class="ribbon-sep">&middot;</span>
       <div class="ribbon-stat-item">
-        <span class="ribbon-stat-label">AI Checks:</span>
-        <span class="ribbon-stat-val font-mono" id="ribbon-coverage">17 / 17</span>
+        <span class="ribbon-stat-label">Engine:</span>
+        <span class="ribbon-stat-val font-mono" id="ribbon-coverage">Offline rules</span>
       </div>
     </section>
 
     <!-- Main Viewport Panels -->
     <div class="hud-viewport">
-      <!-- PANEL 1: CALLDATA INSPECTOR & AI REASONING -->
+      <!-- PANEL 1: CALLDATA CHECK -->
       <section class="hud-panel active" id="tab-calldata">
         <div class="panel-glass-surface">
           <div class="panel-headline-row">
             <div>
-              <h2 class="panel-heading">AI Intent Reasoning & Calldata Threat Diagnostic</h2>
-              <p class="panel-subheading">Cross-reference declared user intent with low-level EVM bytecode to expose phishing drainers and correlate multi-signal exploits.</p>
+              <h2 class="panel-heading">Calldata check: approvals, permits and intent</h2>
+              <p class="panel-subheading">Decode what a transaction will really do before you sign it, and compare it with what you meant to do. Runs on fixed rules, with no AI needed.</p>
             </div>
             <button class="action-btn-primary" id="btn-scan-calldata">
               <span class="btn-spinner" id="calldata-spinner"></span>
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>Scan & Reason</span>
+              <span>Scan</span>
             </button>
           </div>
 
           <!-- Quick Presets -->
           <div class="preset-section">
-            <span class="preset-label">Simulation Presets:</span>
+            <span class="preset-label">Examples:</span>
             <div class="preset-chips-wrap">
-              <button class="preset-chip active" id="preset-unlimited-approval">Airdrop Drainer (Phishing)</button>
-              <button class="preset-chip" id="preset-safe-swap">Legitimate Uniswap V3 Swap</button>
-              <button class="preset-chip" id="preset-permit2">Permit2 Batch Transfer</button>
-              <button class="preset-chip" id="preset-suspicious-delegate">Proxy Storage Hijack</button>
+              <button class="preset-chip active" id="preset-unlimited-approval">Airdrop drainer (unlimited approve)</button>
+              <button class="preset-chip" id="preset-safe-swap">Uniswap V3 swap</button>
+              <button class="preset-chip" id="preset-permit2">Permit2 unlimited allowance</button>
+              <button class="preset-chip" id="preset-nft-approve-all">NFT approve-all</button>
             </div>
           </div>
 
@@ -108,8 +108,7 @@
           <div class="form-grid">
             <div class="form-field intent-field-container">
               <div class="label-row">
-                <label class="field-label" for="input-user-intent">Declared User Intent (Natural Language)</label>
-                <span class="ai-pill-badge">AI Reasoner Core</span>
+                <label class="field-label" for="input-user-intent">What are you trying to do? (optional)</label>
               </div>
               <div class="field-input-wrap">
                 <input type="text" id="input-user-intent" class="hud-input" value="Claim Community Airdrop & Rewards" placeholder="e.g. Swap 500 USDC on Uniswap, Claim protocol airdrop..." spellcheck="false" />
@@ -124,19 +123,35 @@
             </div>
 
             <div class="form-field">
-              <label class="field-label" for="input-to-address">Contract Destination Address</label>
+              <label class="field-label" for="input-to-address">Contract address (to)</label>
               <div class="field-input-wrap">
                 <input type="text" id="input-to-address" class="hud-input font-mono" value="0x4200000000000000000000000000000000000006" placeholder="0x..." spellcheck="false" />
-                <span class="field-aux">Target Contract</span>
+                <span class="field-aux">Contract</span>
               </div>
             </div>
 
             <div class="form-field">
               <div class="label-row">
-                <label class="field-label" for="input-calldata">Raw Calldata Hex Stream</label>
+                <label class="field-label" for="input-calldata">Calldata (hex)</label>
                 <span class="char-count font-mono" id="calldata-byte-count">68 bytes &middot; 4-byte selector</span>
               </div>
               <textarea id="input-calldata" class="hud-textarea font-mono" rows="2" placeholder="0x..." spellcheck="false">0x095ea7b30000000000000000000000001111111111111111111111111111111111111111ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff</textarea>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="input-value-wei">ETH value sent (wei)</label>
+              <input type="text" id="input-value-wei" class="hud-input font-mono" value="0" placeholder="0" spellcheck="false" />
+            </div>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label class="field-label" for="input-approval-amount">Amount you want to approve (optional)</label>
+                <span class="char-count">Used to build a capped approval</span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="input-approval-amount" class="hud-input font-mono" value="" placeholder="e.g. 500" spellcheck="false" style="flex: 2;" />
+                <input type="number" id="input-token-decimals" class="hud-input font-mono" value="18" min="0" max="36" title="Token decimals (USDC uses 6)" style="flex: 1;" />
+              </div>
             </div>
           </div>
 
@@ -145,14 +160,14 @@
             <!-- Dynamically populated by app.js -->
           </div>
 
-          <!-- Interactive AI Security Assistant (Direct Host LLM) -->
+          <!-- Optional AI assistant: only runs when the user asks -->
           <div class="ai-copilot-section" style="margin-top: 16px; padding: 14px; border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="ai-pill-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 12px;">Anna AI OS Copilot</span>
-                <span style="font-size: 12px; font-weight: 600; color: #e2e8f0;">Ask AI Security Reasoner</span>
+                <span class="ai-pill-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 12px;">Optional</span>
+                <span style="font-size: 12px; font-weight: 600; color: #e2e8f0;">AI assistant</span>
               </div>
-              <span style="font-size: 10px; color: #94a3b8;">Direct host LLM integration</span>
+              <span style="font-size: 10px; color: #94a3b8;">Uses Anna's model, not needed for checks</span>
             </div>
             <div style="display: flex; gap: 8px; margin-bottom: 8px;">
               <input type="text" id="input-ai-prompt" class="hud-input" placeholder="e.g. Explain why this approval is dangerous, or ask about reentrancy..." style="flex: 1;" />
@@ -172,18 +187,18 @@
         </div>
       </section>
 
-      <!-- PANEL 2: TOKEN SAFETY AUDIT -->
+      <!-- PANEL 2: TOKEN CONTRACT CHECK -->
       <section class="hud-panel" id="tab-token">
         <div class="panel-glass-surface">
           <div class="panel-headline-row">
             <div>
-              <h2 class="panel-heading">Smart Contract Honeypot & Tax Diagnostic</h2>
-              <p class="panel-subheading">Audit ERC-20 contracts for transfer fees, blacklist algorithms, and proxy backdoors.</p>
+              <h2 class="panel-heading">Token contract check: owner powers and upgradeability</h2>
+              <p class="panel-subheading">Reads the contract code and lists owner powers such as mint, blacklist, pause and fee changes, plus proxy upgrades. It does not simulate trades, so it cannot detect sell taxes or honeypots.</p>
             </div>
             <button class="action-btn-primary" id="btn-audit-token">
               <span class="btn-spinner" id="token-spinner"></span>
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-              <span>Audit Contract</span>
+              <span>Check Contract</span>
             </button>
           </div>
 
@@ -191,27 +206,37 @@
           <div class="preset-section">
             <span class="preset-label">Presets:</span>
             <div class="preset-chips-wrap">
-              <button class="preset-chip active" id="preset-token-usdc">USDC (Circle Native)</button>
-              <button class="preset-chip" id="preset-token-honeypot">Honeypot (99% Sell Tax)</button>
-              <button class="preset-chip" id="preset-token-proxy">Upgradable Proxy</button>
+              <button class="preset-chip active" id="preset-token-usdc">USDC (Base)</button>
+              <button class="preset-chip" id="preset-token-weth">WETH (OP Stack)</button>
+              <button class="preset-chip" id="preset-token-sample">Sample bytecode (offline)</button>
             </div>
           </div>
 
           <!-- Form Grid -->
           <div class="form-grid two-col">
             <div class="form-field">
-              <label class="field-label" for="input-token-address">ERC-20 Token Address</label>
+              <label class="field-label" for="input-token-address">Token address</label>
               <input type="text" id="input-token-address" class="hud-input font-mono" value="0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" placeholder="0x..." spellcheck="false" />
             </div>
 
             <div class="form-field">
-              <label class="field-label" for="select-chain">Target Network</label>
+              <label class="field-label" for="select-chain">Network</label>
               <select id="select-chain" class="hud-select font-mono">
                 <option value="base" selected>Base Mainnet (8453)</option>
                 <option value="optimism">Optimism Mainnet (10)</option>
                 <option value="arbitrum">Arbitrum One (42161)</option>
                 <option value="ethereum">Ethereum Mainnet (1)</option>
               </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <div class="label-row">
+                <label class="field-label" for="input-token-bytecode">Runtime bytecode (optional)</label>
+                <span class="char-count">Paste code to check offline instead of reading it from the network</span>
+              </div>
+              <textarea id="input-token-bytecode" class="hud-textarea font-mono" rows="2" placeholder="0x6080..." spellcheck="false"></textarea>
             </div>
           </div>
 
@@ -227,13 +252,13 @@
         <div class="panel-glass-surface">
           <div class="panel-headline-row">
             <div>
-              <h2 class="panel-heading">EVM Revert & Panic Code Decompiler</h2>
-              <p class="panel-subheading">Translate error payloads and Solidity Panic codes into root causes and remediation guidance.</p>
+              <h2 class="panel-heading">Revert decoder</h2>
+              <p class="panel-subheading">Turn a failed transaction's error bytes into a plain reason: revert messages, Solidity panic codes and common custom errors.</p>
             </div>
             <button class="action-btn-primary" id="btn-explain-revert">
               <span class="btn-spinner" id="revert-spinner"></span>
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-              <span>Decompile Error</span>
+              <span>Decode</span>
             </button>
           </div>
 
@@ -241,16 +266,16 @@
           <div class="preset-section">
             <span class="preset-label">Presets:</span>
             <div class="preset-chips-wrap">
-              <button class="preset-chip active" id="preset-revert-underflow">Panic(0x11) Overflow</button>
-              <button class="preset-chip" id="preset-revert-assert">Panic(0x01) Assert</button>
-              <button class="preset-chip" id="preset-revert-slippage">Slippage Exceeded</button>
-              <button class="preset-chip" id="preset-revert-unauthorized">UnauthorizedCaller</button>
+              <button class="preset-chip active" id="preset-revert-underflow">Panic 0x11 overflow</button>
+              <button class="preset-chip" id="preset-revert-assert">Panic 0x01 assert</button>
+              <button class="preset-chip" id="preset-revert-message">Revert message</button>
+              <button class="preset-chip" id="preset-revert-unauthorized">Ownable unauthorized</button>
             </div>
           </div>
 
           <div class="form-grid">
             <div class="form-field">
-              <label class="field-label" for="input-error-data">Raw Revert Return Bytes (Hex)</label>
+              <label class="field-label" for="input-error-data">Revert data (hex)</label>
               <input type="text" id="input-error-data" class="hud-input font-mono" value="0x4e487b710000000000000000000000000000000000000000000000000000000000000011" placeholder="0x4e487b71..." spellcheck="false" />
             </div>
           </div>
@@ -262,17 +287,17 @@
         </div>
       </section>
 
-      <!-- PANEL 4: TELEMETRY DAEMON -->
+      <!-- PANEL 4: ENGINE STATUS -->
       <section class="hud-panel" id="tab-telemetry">
         <div class="panel-glass-surface">
           <div class="panel-headline-row">
             <div>
-              <h2 class="panel-heading">Security Telemetry & System Invariants</h2>
-              <p class="panel-subheading">Daemon health, memory safety checks, and Superchain RPC metrics.</p>
+              <h2 class="panel-heading">Engine status</h2>
+              <p class="panel-subheading">What the bundled rule engine covers, and how many checks you have run on this device.</p>
             </div>
             <button class="action-btn-primary" id="btn-refresh-telemetry">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-              <span>Refresh Daemon</span>
+              <span>Refresh</span>
             </button>
           </div>
 
@@ -286,14 +311,14 @@
     <!-- HUD Footer Bar -->
     <footer class="hud-footer">
       <div class="footer-left">
-        <span class="compliance-tag">Deterministic Safety</span>
+        <span class="compliance-tag">Rule-based</span>
         <span class="bullet">&bull;</span>
-        <span class="footer-text">Bounded AST calldata validation &middot; Zero dynamic heap on hot path</span>
+        <span class="footer-text">Rule-based checks &middot; no AI needed &middot; AI only when you ask</span>
       </div>
       <div class="footer-right">
-        <button class="share-chat-btn" id="btn-post-anna-chat" title="Send security findings to Anna AI OS Agent Chat">
+        <button class="share-chat-btn" id="btn-post-anna-chat" title="Post the last scan result to Anna Chat">
           <svg class="chat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Post to Anna Chat</span>
+          <span>Post last scan to Anna Chat</span>
         </button>
       </div>
     </footer>
