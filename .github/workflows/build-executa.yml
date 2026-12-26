@@ -87,6 +87,9 @@ jobs:
   release:
     name: Create GitHub Release
     needs: build
+    # Publish whatever platforms built. macOS runners are sometimes unavailable;
+    # the Linux binary is the one Anna's Cloud Agent uses.
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
