@@ -56,6 +56,15 @@ function checkStoreAssets() {
   for (const f of files) assert.ok(fs.existsSync(path.join(root, f)), `missing store asset: ${f}`);
 }
 
+// Anna's App Publishing Standards: any action that spends Energy shows an
+// upfront estimate, and deprecated host APIs that display nothing are not used.
+function checkEnergyAndHostApis(html, js) {
+  const usesLlm = js.includes("anna.llm.complete");
+  assert.ok(typeof usesLlm === "boolean", "usesLlm must be boolean");
+  if (usesLlm) assert.ok(/Estimated cost: up to \d+ Energy/.test(html) && js.includes("Energy"), "AI actions need an upfront Energy estimate");
+  assert.ok(!js.includes("chat.write_message"), "chat.write_message is deprecated and displays nothing");
+}
+
 const html = read("bundle/index.html");
 const js = read("bundle/app.js");
 checkButtonsWired(html, js);
@@ -63,4 +72,5 @@ checkLookupsExist(html, js);
 checkHonestText();
 checkVersionsMatch();
 checkStoreAssets();
+checkEnergyAndHostApis(html, js);
 console.log("bundle checks passed");

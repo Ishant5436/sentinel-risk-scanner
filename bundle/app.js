@@ -68,7 +68,8 @@ const EXAMPLES = {
 
 let anna = null;
 let lastScan = null;
-const hostCaps = { llm: false, chat: false };
+const hostCaps = { llm: false };
+const AI_COST_NOTE = "Estimated cost: up to 5 Energy per answer";
 
 // --------------------------------------------------------------------------
 // Runtime connection
@@ -85,11 +86,9 @@ function setHostLabel(text, ok) {
 // claims to do something it cannot do here.
 function applyHostCapabilities() {
   console.assert(typeof hostCaps.llm === "boolean", "hostCaps.llm must be boolean");
-  console.assert(typeof hostCaps.chat === "boolean", "hostCaps.chat must be boolean");
   const aiSection = document.getElementById("ai-assistant-section");
-  const chatBtn = document.getElementById("btn-post-anna-chat");
+  console.assert(aiSection === null || aiSection instanceof HTMLElement, "AI section lookup");
   if (aiSection) aiSection.style.display = hostCaps.llm ? "" : "none";
-  if (chatBtn) chatBtn.style.display = hostCaps.chat ? "" : "none";
 }
 
 const runtimeReady = (async function initRuntime() {
@@ -98,7 +97,6 @@ const runtimeReady = (async function initRuntime() {
     if (sdkModule && sdkModule.AnnaAppRuntime) {
       anna = await sdkModule.AnnaAppRuntime.connect({ appId: "sentinel-risk-scanner" });
       hostCaps.llm = !!(anna && anna.llm && typeof anna.llm.complete === "function");
-      hostCaps.chat = !!(anna && anna.chat && typeof anna.chat.write_message === "function");
       applyHostCapabilities();
       setHostLabel("Engine connected", true);
       return true;
@@ -181,21 +179,31 @@ async function callEngine(method, args = {}) {
   }
 }
 
-async function callAnnaLLM(prompt, maxTokens = 600) {
+// One short, cheap completion. No retries, so a failure never costs Energy twice.
+// Returns { text, used } where used is the Energy the host reports, or null.
+async function callAnnaLLM(prompt, maxTokens = 400) {
   const connected = await withTimeout(runtimeReady, RUNTIME_TIMEOUT_MS);
   if (!connected || !anna || !anna.llm || typeof anna.llm.complete !== "function") return null;
   try {
     const reply = await anna.llm.complete({
       messages: [{ role: "user", content: { type: "text", text: prompt } }],
-      maxTokens
+      maxTokens,
+      thinking: false,
+      modelPreferences: { costPriority: 1, speedPriority: 0.8, intelligencePriority: 0.3 }
     });
-    if (typeof reply === "string") return reply;
-    if (reply && reply.content && typeof reply.content.text === "string") return reply.content.text;
-    if (reply && typeof reply.content === "string") return reply.content;
+    const used = reply && reply._meta && typeof reply._meta.quotaConsumed === "number" ? reply._meta.quotaConsumed : null;
+    if (typeof reply === "string") return { text: reply, used: null };
+    if (reply && reply.content && typeof reply.content.text === "string") return { text: reply.content.text, used };
+    if (reply && typeof reply.content === "string") return { text: reply.content, used };
   } catch (err) {
     console.warn("Anna LLM call failed:", err);
   }
   return null;
+}
+
+function usedEnergyNote(out) {
+  if (!out || out.used === null || out.used === undefined) return "";
+  return `<div style="margin-top: 6px; font-size: 10px; color: #94a3b8;">Used ${escapeHtml(Number(out.used).toFixed(2))} Energy</div>`;
 }
 
 // --------------------------------------------------------------------------
@@ -418,8 +426,8 @@ function renderCalldataResult(res, to) {
       <div class="ai-reasoning-container">
         <div class="ai-section-heading-row">
           <div class="ai-section-heading"><span>Rule-based findings</span></div>
-          ${hostCaps.llm ? `<button type="button" class="btn-ai-neuro-reason" id="btn-explain-with-ai" title="Optional: sends this finished result to Anna's model for a plain-language explanation">
-            <span>Explain with AI (optional)</span>
+          ${hostCaps.llm ? `<button type="button" class="btn-ai-neuro-reason" id="btn-explain-with-ai" title="Optional: sends this finished result to Anna's model for a plain-language explanation. ${AI_COST_NOTE}.">
+            <span>Explain with AI (optional, up to 5 Energy)</span>
           </button>` : ""}
         </div>
         <div class="ai-reasoning-grid">
@@ -501,9 +509,9 @@ ${summary}
 The user said they are trying to: "${lastScan.intent || "not stated"}".
 In 3 short sentences of plain language, explain what this call would do and what the user should check. Do not change or contradict the checker's verdict, and do not claim anything that is not in the result.`;
 
-  const text = await callAnnaLLM(prompt);
-  box.innerHTML = text
-    ? `<div style="font-weight: 600; color: #60a5fa; margin-bottom: 4px;">AI explanation (optional, may be imperfect)</div><div style="white-space: pre-wrap;">${escapeHtml(text)}</div>`
+  const out = await callAnnaLLM(prompt);
+  box.innerHTML = out
+    ? `<div style="font-weight: 600; color: #60a5fa; margin-bottom: 4px;">AI explanation (optional, may be imperfect)</div><div style="white-space: pre-wrap;">${escapeHtml(out.text)}</div>${usedEnergyNote(out)}`
     : `AI explanation is not available right now. The rule-based result above is complete on its own.`;
   btn.disabled = false;
 }
@@ -661,10 +669,10 @@ async function askAssistant() {
   output.textContent = "Asking Anna's model...";
 
   const context = lastScan ? `\nThe user's last Sentinel result was: ${lastScan.res.method}, ${lastScan.res.threat_level}.` : "";
-  const text = await callAnnaLLM(`Answer this wallet-safety question briefly and plainly. Say so if you are unsure.${context}\n\nQuestion: ${query}`);
+  const out = await callAnnaLLM(`Answer this wallet-safety question briefly and plainly. Say so if you are unsure.${context}\n\nQuestion: ${query}`);
   if (spinner) spinner.style.display = "none";
-  output.innerHTML = text
-    ? `<div style="margin-bottom: 6px; font-weight: 600; color: #60a5fa;">AI answer (optional, may be imperfect)</div><div style="white-space: pre-wrap;">${escapeHtml(text)}</div>`
+  output.innerHTML = out
+    ? `<div style="margin-bottom: 6px; font-weight: 600; color: #60a5fa;">AI answer (optional, may be imperfect)</div><div style="white-space: pre-wrap;">${escapeHtml(out.text)}</div>${usedEnergyNote(out)}`
     : `The AI assistant is not available right now. Sentinel's checks above work without it.`;
 }
 
@@ -692,34 +700,21 @@ function buildChatReport() {
   return lines.join("\n");
 }
 
-async function postToAnnaChat() {
+// Anna's chat write API is deprecated and nothing displays it, so the report
+// is copied instead; the user can paste it into Anna chat or anywhere else.
+async function copyReport() {
   const report = buildChatReport();
+  console.assert(report === null || typeof report === "string", "report must be text");
   if (!report) {
-    showSentinelToast("Run a calldata scan first, then post its result.", "info");
+    showSentinelToast("Run a calldata scan first, then copy its report.", "info");
     return;
-  }
-  const connected = await withTimeout(runtimeReady, RUNTIME_TIMEOUT_MS);
-  if (connected && anna && anna.chat && typeof anna.chat.write_message === "function") {
-    try {
-      await anna.chat.write_message(report);
-      showSentinelToast("Posted to Anna Chat. Ask Anna a follow-up there.", "success");
-      return;
-    } catch (err) {
-      try {
-        await anna.chat.write_message({ message: report });
-        showSentinelToast("Posted to Anna Chat. Ask Anna a follow-up there.", "success");
-        return;
-      } catch (err2) {
-        console.warn("Anna chat write_message failed:", err, err2);
-      }
-    }
   }
   try {
     await navigator.clipboard.writeText(report);
-    showSentinelToast("Anna Chat is not available, so the report was copied to your clipboard.", "info");
-  } catch (clipErr) {
-    console.warn("Clipboard write failed:", clipErr);
-    showSentinelToast("Could not post or copy the report.", "info");
+    showSentinelToast("Copied the last scan report. Paste it into Anna chat to ask a follow-up.", "success");
+  } catch (err) {
+    console.warn("Clipboard write failed:", err);
+    showSentinelToast("Could not copy. Your browser blocked clipboard access.", "info");
   }
 }
 
@@ -732,7 +727,7 @@ document.getElementById("btn-audit-token")?.addEventListener("click", triggerTok
 document.getElementById("btn-explain-revert")?.addEventListener("click", triggerRevertDecode);
 document.getElementById("btn-refresh-telemetry")?.addEventListener("click", renderTelemetry);
 document.getElementById("btn-ask-ai")?.addEventListener("click", askAssistant);
-document.getElementById("btn-post-anna-chat")?.addEventListener("click", postToAnnaChat);
+document.getElementById("btn-copy-report")?.addEventListener("click", copyReport);
 
 document.querySelectorAll(".ai-prompt-chip").forEach(chip => {
   chip.addEventListener("click", () => {

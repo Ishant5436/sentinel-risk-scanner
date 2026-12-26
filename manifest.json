@@ -2,7 +2,6 @@
   "schema": 2,
   "permissions": [
     "tools.invoke",
-    "chat.write_message",
     "llm.complete",
     "storage.read",
     "storage.write",
@@ -57,9 +56,6 @@
     "host_api": {
       "tools": [
         "required:bundled:sentinel-risk-scanner"
-      ],
-      "chat": [
-        "write_message"
       ],
       "llm": [
         "complete"
